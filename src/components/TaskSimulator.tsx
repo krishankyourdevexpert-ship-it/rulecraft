@@ -4,11 +4,21 @@ import React, { useState } from "react";
 import { Play, Copy, Check } from "lucide-react";
 import type { TaskContextResult } from "@/lib/types";
 
+const ROLE_PRESETS = [
+  { slug: "senior-engineer", label: "Senior Engineer" },
+  { slug: "fullstack-developer", label: "Full-Stack Dev" },
+  { slug: "ui-ux-designer", label: "UI/UX Designer" },
+  { slug: "qa-engineer", label: "Senior QA Analyst" },
+] as const;
+
+const INPUT_CLASS =
+  "royal-glass-input w-full rounded-xl px-3.5 py-2.5 text-sm text-[#14122b] placeholder:text-[#6b6987]";
+
 export function TaskSimulator() {
   const [task, setTask] = useState("Build a Next.js API endpoint and UI form with validation");
   const [stack, setStack] = useState("nextjs typescript tailwind");
   const [phase, setPhase] = useState("implement");
-  const [role, setRole] = useState("senior-engineer");
+  const [role, setRole] = useState("fullstack-developer");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<TaskContextResult | null>(null);
@@ -47,14 +57,11 @@ export function TaskSimulator() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="rounded-xl border border-slate-800 bg-[#111622] p-6">
-        <h2 className="text-lg font-semibold text-slate-100">
-          Task Context Simulator
-        </h2>
-        <p className="mt-1 text-sm text-slate-400">
+    <div className="space-y-5">
+      <div className="royal-glass-panel rounded-3xl p-6">
+        <p className="text-sm text-[#3b3a5c]">
           Preview the exact rules, role, workflow, hooks, and QA checklist that{" "}
-          <code className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-xs text-indigo-300">
+          <code className="rounded-md border border-violet-200 bg-violet-50 px-1.5 py-0.5 font-mono text-xs font-medium text-violet-800">
             resolve_task_context
           </code>{" "}
           returns to your AI agent.
@@ -62,7 +69,7 @@ export function TaskSimulator() {
 
         <form onSubmit={handleSimulate} className="mt-5 space-y-4">
           <div>
-            <label htmlFor="sim-task" className="mb-1.5 block text-xs font-medium text-slate-300">
+            <label htmlFor="sim-task" className="mb-1.5 block text-xs font-semibold text-[#3b3a5c]">
               Task Description *
             </label>
             <input
@@ -71,13 +78,13 @@ export function TaskSimulator() {
               required
               value={task}
               onChange={(e) => setTask(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 focus-visible:outline-2 focus-visible:outline-indigo-400"
+              className={INPUT_CLASS}
             />
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
-              <label htmlFor="sim-stack" className="mb-1.5 block text-xs font-medium text-slate-300">
+              <label htmlFor="sim-stack" className="mb-1.5 block text-xs font-semibold text-[#3b3a5c]">
                 Tech Stack
               </label>
               <input
@@ -85,19 +92,19 @@ export function TaskSimulator() {
                 type="text"
                 value={stack}
                 onChange={(e) => setStack(e.target.value)}
-                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 focus-visible:outline-2 focus-visible:outline-indigo-400"
+                className={INPUT_CLASS}
               />
             </div>
 
             <div>
-              <label htmlFor="sim-phase" className="mb-1.5 block text-xs font-medium text-slate-300">
+              <label htmlFor="sim-phase" className="mb-1.5 block text-xs font-semibold text-[#3b3a5c]">
                 Phase
               </label>
               <select
                 id="sim-phase"
                 value={phase}
                 onChange={(e) => setPhase(e.target.value)}
-                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 focus-visible:outline-2 focus-visible:outline-indigo-400"
+                className={INPUT_CLASS}
               >
                 <option value="plan">plan</option>
                 <option value="design">design</option>
@@ -108,7 +115,7 @@ export function TaskSimulator() {
             </div>
 
             <div>
-              <label htmlFor="sim-role" className="mb-1.5 block text-xs font-medium text-slate-300">
+              <label htmlFor="sim-role" className="mb-1.5 block text-xs font-semibold text-[#3b3a5c]">
                 Preferred Role
               </label>
               <input
@@ -116,13 +123,37 @@ export function TaskSimulator() {
                 type="text"
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
-                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 focus-visible:outline-2 focus-visible:outline-indigo-400"
+                className={INPUT_CLASS}
               />
             </div>
           </div>
 
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-medium text-[#6b6987]">Quick roles:</span>
+            {ROLE_PRESETS.map((preset) => {
+              const active = role === preset.slug;
+              return (
+                <button
+                  key={preset.slug}
+                  type="button"
+                  onClick={() => setRole(preset.slug)}
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-violet-700 ${
+                    active
+                      ? "royal-btn-primary text-white"
+                      : "border border-indigo-100 bg-white/80 text-[#3b3a5c] hover:border-violet-200 hover:bg-white hover:text-[#14122b]"
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              );
+            })}
+          </div>
+
           {error && (
-            <div role="alert" className="rounded-lg border border-rose-500/40 bg-rose-950/40 px-4 py-2 text-sm text-rose-200">
+            <div
+              role="alert"
+              className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-sm text-rose-800"
+            >
               {error}
             </div>
           )}
@@ -130,7 +161,7 @@ export function TaskSimulator() {
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-indigo-400"
+            className="royal-btn-primary inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition hover:-translate-y-0.5 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-violet-700"
           >
             <Play className="h-4 w-4" />
             {loading ? "Resolving..." : "Resolve Task Context"}
@@ -139,26 +170,30 @@ export function TaskSimulator() {
       </div>
 
       {result && (
-        <div className="rounded-xl border border-slate-800 bg-[#111622] p-6">
-          <div className="mb-4 flex items-center justify-between">
+        <div className="royal-glass-panel rounded-3xl p-6">
+          <div className="mb-4 flex items-center justify-between gap-3">
             <div>
-              <h3 className="text-base font-semibold text-slate-100">
+              <h3 className="text-base font-bold tracking-tight text-[#14122b]">
                 Resolved Payload ({result.totalMatched} rules matched)
               </h3>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-[#6b6987]">
                 Exact Markdown returned by the Rulecraft resolver
               </p>
             </div>
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-indigo-400"
+              className="royal-glass-btn inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-[#312e81] transition hover:text-[#14122b] focus-visible:outline-2 focus-visible:outline-violet-700"
             >
-              {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+              {copied ? (
+                <Check className="h-3.5 w-3.5 text-emerald-600" />
+              ) : (
+                <Copy className="h-3.5 w-3.5" />
+              )}
               {copied ? "Copied" : "Copy Markdown"}
             </button>
           </div>
-          <pre className="max-h-[480px] overflow-auto rounded-lg border border-slate-800 bg-slate-950 p-4 font-mono text-xs leading-relaxed text-slate-200 whitespace-pre-wrap">
+          <pre className="royal-glass-input max-h-[500px] overflow-auto rounded-2xl p-4 font-mono text-xs leading-relaxed text-[#3b3a5c] whitespace-pre-wrap">
             {result.summaryMarkdown}
           </pre>
         </div>

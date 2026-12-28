@@ -43,6 +43,22 @@ Replace `d:/rulecraft` if you cloned Rulecraft to a different path.
 }
 ```
 
+### Remote Vercel URL (Streamable HTTP — no local Node required)
+
+After deploying `src/app/api/mcp/route.ts` to Vercel, any MCP client that supports `serverUrl` / HTTP transport can connect directly:
+
+```json
+{
+  "mcpServers": {
+    "rulecraft": {
+      "serverUrl": "https://rulecraft-gilt.vercel.app/api/mcp"
+    }
+  }
+}
+```
+
+> **Note**: Remote HTTP mode cannot scan files on your local machine (`detect_project_stack`), so pass `task`, `stack`, and `role` explicitly to `resolve_task_context`. Use local `stdio` mode below if you want automatic local `package.json` / `composer.json` / `AGENTS.md` detection.
+
 ### VS Code Copilot (`.vscode/mcp.json`)
 
 ```json

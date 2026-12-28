@@ -152,4 +152,31 @@ describe("Rulecraft MCP Server", () => {
     const firstMsg = qaPrompt.messages[0]?.content as { text?: string };
     expect(firstMsg.text).toContain("Senior QA Analyst & Engineer");
   });
+
+  it("handles stateless Streamable HTTP POST requests via /api/mcp route", async () => {
+    const { POST, GET } = await import("../src/app/api/mcp/route");
+
+    const getRes = await GET();
+    expect(getRes.status).toBe(405);
+
+    const req = new Request("http://localhost/api/mcp", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json, text/event-stream",
+      },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "tools/list",
+        params: {},
+      }),
+    });
+
+    const postRes = await POST(req);
+    expect(postRes.status).toBe(200);
+    const payload = (await postRes.json()) as { result?: { tools?: Array<{ name: string }> } };
+    const toolNames = payload.result?.tools?.map((t) => t.name) ?? [];
+    expect(toolNames).toEqual(expect.arrayContaining(["resolve_task_context", "list_roles"]));
+  });
 });

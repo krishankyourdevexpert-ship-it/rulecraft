@@ -192,7 +192,7 @@ export async function detectProjectContext(
   let agentsMdPreview: string | undefined;
 
   for (const relDoc of docCandidates) {
-    const fullDoc = path.join(projectPath, relDoc);
+    const fullDoc = path.join(/*turbopackIgnore: true*/ projectPath, relDoc);
     if (await exists(fullDoc)) {
       hasLocalDocs.push(relDoc.replace(/\\/g, "/"));
       if (relDoc === "AGENTS.md") {

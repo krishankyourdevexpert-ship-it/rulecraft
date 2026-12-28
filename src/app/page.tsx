@@ -13,7 +13,7 @@ export default function HomePage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#0b0e14] text-sm text-slate-400">
+        <div className="flex min-h-screen items-center justify-center bg-canvas text-sm text-muted">
           Loading Rulecraft workspace...
         </div>
       }

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { X, Save, Trash2 } from "lucide-react";
 import {
   CATEGORIES,
@@ -17,6 +17,9 @@ interface EntryModalProps {
   onClose: () => void;
   onSaved: () => Promise<void>;
 }
+
+const INPUT_CLASS =
+  "royal-glass-input w-full rounded-xl px-3.5 py-2.5 text-sm text-[#14122b] placeholder:text-[#6b6987] disabled:opacity-60";
 
 export function EntryModal({
   initialEntry,
@@ -44,6 +47,16 @@ export function EntryModal({
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape" && !saving && !deleting) {
+        onClose();
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [onClose, saving, deleting]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -119,23 +132,28 @@ export function EntryModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#14122b]/30 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="entry-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !saving && !deleting) {
+          onClose();
+        }
+      }}
     >
-      <div className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-slate-800 bg-[#111622] text-slate-100 shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-800 px-6 py-4">
-          <h2 id="entry-modal-title" className="text-lg font-semibold">
+      <div className="royal-glass-modal flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl text-[#14122b]">
+        <div className="flex items-center justify-between border-b border-indigo-100 bg-gradient-to-r from-violet-50/80 via-white to-amber-50/60 px-6 py-4">
+          <h2 id="entry-modal-title" className="text-lg font-bold tracking-tight text-[#14122b]">
             {isEditing ? `Edit ${initialEntry?.title}` : "New Rulecraft Entry"}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-slate-100 focus-visible:outline-2 focus-visible:outline-indigo-400"
+            className="royal-glass-btn rounded-lg p-1.5 text-[#3b3a5c] transition hover:text-[#14122b] focus-visible:outline-2 focus-visible:outline-violet-700"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
@@ -143,7 +161,7 @@ export function EntryModal({
           {error && (
             <div
               role="alert"
-              className="rounded-lg border border-rose-500/40 bg-rose-950/50 px-4 py-2.5 text-sm text-rose-200"
+              className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-800"
             >
               {error}
             </div>
@@ -151,7 +169,7 @@ export function EntryModal({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="entry-category" className="mb-1.5 block text-xs font-medium text-slate-300">
+              <label htmlFor="entry-category" className="mb-1.5 block text-xs font-semibold text-[#3b3a5c]">
                 Category
               </label>
               <select
@@ -159,7 +177,7 @@ export function EntryModal({
                 value={category}
                 disabled={isEditing}
                 onChange={(e) => setCategory(e.target.value as Category)}
-                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-indigo-400"
+                className={INPUT_CLASS}
               >
                 {CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
@@ -170,14 +188,14 @@ export function EntryModal({
             </div>
 
             <div>
-              <label htmlFor="entry-priority" className="mb-1.5 block text-xs font-medium text-slate-300">
+              <label htmlFor="entry-priority" className="mb-1.5 block text-xs font-semibold text-[#3b3a5c]">
                 Priority
               </label>
               <select
                 id="entry-priority"
                 value={priority}
                 onChange={(e) => setPriority(e.target.value as Priority)}
-                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 focus-visible:outline-2 focus-visible:outline-indigo-400"
+                className={INPUT_CLASS}
               >
                 {PRIORITIES.map((p) => (
                   <option key={p} value={p}>
@@ -190,7 +208,7 @@ export function EntryModal({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="entry-title" className="mb-1.5 block text-xs font-medium text-slate-300">
+              <label htmlFor="entry-title" className="mb-1.5 block text-xs font-semibold text-[#3b3a5c]">
                 Title *
               </label>
               <input
@@ -200,12 +218,12 @@ export function EntryModal({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. Next.js API Validation"
-                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-indigo-400"
+                className={INPUT_CLASS}
               />
             </div>
 
             <div>
-              <label htmlFor="entry-slug" className="mb-1.5 block text-xs font-medium text-slate-300">
+              <label htmlFor="entry-slug" className="mb-1.5 block text-xs font-semibold text-[#3b3a5c]">
                 Slug (auto-generated if blank)
               </label>
               <input
@@ -215,13 +233,13 @@ export function EntryModal({
                 value={slug}
                 onChange={(e) => setSlug(e.target.value)}
                 placeholder="nextjs-api-validation"
-                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 font-mono text-sm text-slate-100 placeholder:text-slate-500 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-indigo-400"
+                className={`${INPUT_CLASS} font-mono`}
               />
             </div>
           </div>
 
           <div>
-            <label htmlFor="entry-description" className="mb-1.5 block text-xs font-medium text-slate-300">
+            <label htmlFor="entry-description" className="mb-1.5 block text-xs font-semibold text-[#3b3a5c]">
               Short Description
             </label>
             <input
@@ -230,13 +248,13 @@ export function EntryModal({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="When should an AI agent apply this rule?"
-              className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-indigo-400"
+              className={INPUT_CLASS}
             />
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="entry-tags" className="mb-1.5 block text-xs font-medium text-slate-300">
+              <label htmlFor="entry-tags" className="mb-1.5 block text-xs font-semibold text-[#3b3a5c]">
                 Tags (comma-separated)
               </label>
               <input
@@ -245,12 +263,12 @@ export function EntryModal({
                 value={tagsText}
                 onChange={(e) => setTagsText(e.target.value)}
                 placeholder="nextjs, api, zod, security"
-                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-indigo-400"
+                className={INPUT_CLASS}
               />
             </div>
 
             <div>
-              <label htmlFor="entry-applies" className="mb-1.5 block text-xs font-medium text-slate-300">
+              <label htmlFor="entry-applies" className="mb-1.5 block text-xs font-semibold text-[#3b3a5c]">
                 Applies To Stacks (comma-separated)
               </label>
               <input
@@ -259,35 +277,35 @@ export function EntryModal({
                 value={appliesToText}
                 onChange={(e) => setAppliesToText(e.target.value)}
                 placeholder="all, nextjs, typescript"
-                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-indigo-400"
+                className={INPUT_CLASS}
               />
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-6">
-            <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-200">
+            <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-[#3b3a5c]">
               <input
                 type="checkbox"
                 checked={enabled}
                 onChange={(e) => setEnabled(e.target.checked)}
-                className="h-4 w-4 rounded border-slate-600 bg-slate-900 text-indigo-500 focus-visible:outline-2 focus-visible:outline-indigo-400"
+                className="h-4 w-4 rounded border-indigo-200 accent-violet-700 focus-visible:outline-2 focus-visible:outline-violet-700"
               />
               Enabled (active in Rulecraft)
             </label>
 
-            <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-200">
+            <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-[#3b3a5c]">
               <input
                 type="checkbox"
                 checked={alwaysOn}
                 onChange={(e) => setAlwaysOn(e.target.checked)}
-                className="h-4 w-4 rounded border-slate-600 bg-slate-900 text-indigo-500 focus-visible:outline-2 focus-visible:outline-indigo-400"
+                className="h-4 w-4 rounded border-amber-300 accent-amber-600 focus-visible:outline-2 focus-visible:outline-amber-600"
               />
               Always On (included in every task context)
             </label>
           </div>
 
           <div>
-            <label htmlFor="entry-content" className="mb-1.5 block text-xs font-medium text-slate-300">
+            <label htmlFor="entry-content" className="mb-1.5 block text-xs font-semibold text-[#3b3a5c]">
               Rules / Instructions (Markdown) *
             </label>
             <textarea
@@ -297,18 +315,18 @@ export function EntryModal({
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder="- Write clear, actionable bullet points for your AI agent..."
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 p-3 font-mono text-sm text-slate-100 placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-indigo-400"
+              className={`${INPUT_CLASS} font-mono leading-relaxed`}
             />
           </div>
 
-          <div className="flex items-center justify-between border-t border-slate-800 pt-4">
+          <div className="flex items-center justify-between border-t border-indigo-100 pt-4">
             <div>
               {isEditing && (
                 <button
                   type="button"
                   disabled={deleting || saving}
                   onClick={handleDelete}
-                  className="inline-flex items-center gap-2 rounded-lg border border-rose-500/40 bg-rose-950/40 px-3.5 py-2 text-sm font-medium text-rose-200 hover:bg-rose-900/50 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-rose-400"
+                  className="inline-flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-sm font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-rose-500"
                 >
                   <Trash2 className="h-4 w-4" />
                   {deleting ? "Deleting..." : "Delete"}
@@ -320,14 +338,14 @@ export function EntryModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-lg border border-slate-700 px-4 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-indigo-400"
+                className="royal-glass-btn rounded-xl px-4 py-2 text-sm font-semibold text-[#3b3a5c] transition hover:text-[#14122b] focus-visible:outline-2 focus-visible:outline-violet-700"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={saving || deleting}
-                className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-indigo-400"
+                className="royal-btn-primary inline-flex items-center gap-2 rounded-xl px-5 py-2 text-sm font-semibold text-white transition disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-violet-700"
               >
                 <Save className="h-4 w-4" />
                 {saving ? "Saving..." : "Save Entry"}
