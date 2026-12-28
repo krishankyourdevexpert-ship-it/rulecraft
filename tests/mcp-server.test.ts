@@ -175,8 +175,31 @@ describe("Rulecraft MCP Server", () => {
 
     const postRes = await POST(req);
     expect(postRes.status).toBe(200);
+    expect(postRes.headers.get("access-control-allow-origin")).toBe("*");
     const payload = (await postRes.json()) as { result?: { tools?: Array<{ name: string }> } };
     const toolNames = payload.result?.tools?.map((t) => t.name) ?? [];
     expect(toolNames).toEqual(expect.arrayContaining(["resolve_task_context", "list_roles"]));
+
+    // Regression: clients sending only Accept: application/json must not get HTTP 406
+    const jsonOnlyReq = new Request("http://localhost/api/mcp", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 2,
+        method: "tools/list",
+        params: {},
+      }),
+    });
+    const jsonOnlyRes = await POST(jsonOnlyReq);
+    expect(jsonOnlyRes.status).toBe(200);
+
+    const { OPTIONS } = await import("../src/app/api/mcp/route");
+    const optRes = await OPTIONS();
+    expect(optRes.status).toBe(204);
+    expect(optRes.headers.get("access-control-allow-origin")).toBe("*");
   });
 });
