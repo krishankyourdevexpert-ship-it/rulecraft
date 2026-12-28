@@ -69,6 +69,9 @@ function parseEntryFile(category: Category, slug: string, raw: string): Standard
       ? data.priority
       : "normal";
 
+  const sourceType =
+    data.sourceType === "github" || data.sourceType === "local" ? data.sourceType : undefined;
+
   return {
     category,
     slug,
@@ -80,6 +83,20 @@ function parseEntryFile(category: Category, slug: string, raw: string): Standard
     enabled: typeof data.enabled === "boolean" ? data.enabled : true,
     alwaysOn: typeof data.alwaysOn === "boolean" ? data.alwaysOn : false,
     updatedAt: typeof data.updatedAt === "string" ? data.updatedAt : new Date().toISOString(),
+    ...(typeof data.version === "string" && data.version.trim() ? { version: data.version.trim() } : {}),
+    ...(sourceType ? { sourceType } : {}),
+    ...(typeof data.sourceRepo === "string" && data.sourceRepo.trim()
+      ? { sourceRepo: data.sourceRepo.trim() }
+      : {}),
+    ...(typeof data.sourcePath === "string" && data.sourcePath.trim()
+      ? { sourcePath: data.sourcePath.trim() }
+      : {}),
+    ...(typeof data.sourceCommit === "string" && data.sourceCommit.trim()
+      ? { sourceCommit: data.sourceCommit.trim() }
+      : {}),
+    ...(typeof data.sourceUrl === "string" && data.sourceUrl.trim()
+      ? { sourceUrl: data.sourceUrl.trim() }
+      : {}),
     content: parsed.content.trim(),
   };
 }
@@ -146,7 +163,7 @@ export async function upsertEntry(input: UpsertEntryInput): Promise<StandardEntr
   await fs.mkdir(path.dirname(filePath), { recursive: true });
 
   const now = new Date().toISOString();
-  const frontmatter = {
+  const frontmatter: Record<string, unknown> = {
     title: input.title.trim(),
     description: input.description.trim(),
     tags: (input.tags ?? []).map((t) => t.trim()).filter(Boolean),
@@ -160,15 +177,48 @@ export async function upsertEntry(input: UpsertEntryInput): Promise<StandardEntr
     updatedAt: now,
   };
 
+  if (input.version?.trim()) frontmatter.version = input.version.trim();
+  if (input.sourceType) frontmatter.sourceType = input.sourceType;
+  if (input.sourceRepo?.trim()) frontmatter.sourceRepo = input.sourceRepo.trim();
+  if (input.sourcePath?.trim()) frontmatter.sourcePath = input.sourcePath.trim();
+  if (input.sourceCommit?.trim()) frontmatter.sourceCommit = input.sourceCommit.trim();
+  if (input.sourceUrl?.trim()) frontmatter.sourceUrl = input.sourceUrl.trim();
+
   const fileContent = matter.stringify(input.content.trim() + "\n", frontmatter);
   await fs.writeFile(filePath, fileContent, "utf8");
 
   return {
     category,
     slug,
-    ...frontmatter,
+    title: frontmatter.title as string,
+    description: frontmatter.description as string,
+    tags: frontmatter.tags as string[],
+    appliesTo: frontmatter.appliesTo as string[],
+    priority: frontmatter.priority as Priority,
+    enabled: frontmatter.enabled as boolean,
+    alwaysOn: frontmatter.alwaysOn as boolean,
+    updatedAt: now,
+    ...(typeof frontmatter.version === "string" ? { version: frontmatter.version } : {}),
+    ...(input.sourceType ? { sourceType: input.sourceType } : {}),
+    ...(typeof frontmatter.sourceRepo === "string" ? { sourceRepo: frontmatter.sourceRepo } : {}),
+    ...(typeof frontmatter.sourcePath === "string" ? { sourcePath: frontmatter.sourcePath } : {}),
+    ...(typeof frontmatter.sourceCommit === "string" ? { sourceCommit: frontmatter.sourceCommit } : {}),
+    ...(typeof frontmatter.sourceUrl === "string" ? { sourceUrl: frontmatter.sourceUrl } : {}),
     content: input.content.trim(),
   };
+}
+
+export async function setEntryEnabled(
+  category: Category,
+  slug: string,
+  enabled: boolean
+): Promise<StandardEntry | null> {
+  const existing = await getEntry(category, slug);
+  if (!existing) return null;
+  return upsertEntry({
+    ...existing,
+    enabled,
+  });
 }
 
 export async function deleteEntry(category: Category, slug: string): Promise<boolean> {

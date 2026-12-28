@@ -83,6 +83,12 @@ export interface StandardEntry {
   enabled: boolean;
   alwaysOn: boolean;
   updatedAt: string;
+  version?: string;
+  sourceType?: "local" | "github";
+  sourceRepo?: string;
+  sourcePath?: string;
+  sourceCommit?: string;
+  sourceUrl?: string;
   content: string;
 }
 
@@ -96,6 +102,12 @@ export interface UpsertEntryInput {
   priority?: Priority;
   enabled?: boolean;
   alwaysOn?: boolean;
+  version?: string;
+  sourceType?: "local" | "github";
+  sourceRepo?: string;
+  sourcePath?: string;
+  sourceCommit?: string;
+  sourceUrl?: string;
   content: string;
 }
 
@@ -116,4 +128,88 @@ export interface TaskContextResult {
   totalMatched: number;
   byCategory: Record<Category, ScoredEntry[]>;
   summaryMarkdown: string;
+}
+
+export interface SkillValidationIssue {
+  severity: "error" | "warning";
+  code: string;
+  message: string;
+}
+
+export interface SkillValidationResult {
+  valid: boolean;
+  riskLevel: "low" | "medium" | "high";
+  issues: SkillValidationIssue[];
+  detectedFormat: "rulecraft" | "skill-md" | "unknown";
+  normalized?: UpsertEntryInput;
+}
+
+export interface DuplicateMatch {
+  existingKey: string;
+  existingTitle: string;
+  candidateKey: string;
+  candidateTitle: string;
+  similarity: number;
+  reason: "exact-slug" | "exact-title" | "high-similarity";
+}
+
+export interface GitHubSkillCandidate {
+  repo: string;
+  path: string;
+  name: string;
+  sha: string;
+  htmlUrl: string;
+  downloadUrl: string | null;
+}
+
+export interface GitHubUpdateStatus {
+  key: string;
+  title: string;
+  sourceRepo: string;
+  sourcePath: string;
+  currentCommit: string;
+  latestCommit: string | null;
+  status: "up-to-date" | "update-available" | "check-failed";
+  error?: string;
+}
+
+export interface CodebaseAnalysis {
+  projectPath: string;
+  detectedStacks: string[];
+  topLevelEntries: string[];
+  reusableDirectories: string[];
+  reusableFilesSample: string[];
+  scripts: Record<string, string>;
+  hasAgentsMd: boolean;
+  hasLocalDocs: string[];
+}
+
+export interface ProjectConventions {
+  projectPath: string;
+  typescriptStrict: boolean | null;
+  pathAliases: string[];
+  linterConfigs: string[];
+  formatterConfigs: string[];
+  testFrameworks: string[];
+  stylingConfigs: string[];
+  notes: string[];
+}
+
+export type TaskIntent =
+  | "feature"
+  | "bugfix"
+  | "refactor"
+  | "qa"
+  | "design"
+  | "security"
+  | "optimization"
+  | "docs";
+
+export interface TaskAnalysisResult {
+  task: string;
+  intent: TaskIntent;
+  recommendedRole: string;
+  recommendedPhase: string;
+  riskFlags: string[];
+  keywords: string[];
 }

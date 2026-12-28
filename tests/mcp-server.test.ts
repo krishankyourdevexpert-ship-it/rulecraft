@@ -61,12 +61,95 @@ describe("Rulecraft MCP Server", () => {
         "get_standard",
         "search_standards",
         "list_roles",
+        "skills_list",
+        "skills_discover",
+        "skills_validate",
+        "skills_detect_duplicates",
+        "skills_export",
+        "project_analyze_codebase",
+        "project_detect_conventions",
+        "task_analyze",
+        "task_create_plan",
+        "task_review_code",
+        "task_optimize_code",
+        "task_generate_qa_cases",
       ])
     );
+
+    // Write tools must be absent when RULECRAFT_ALLOW_WRITE is not enabled
+    expect(names).not.toContain("skills_create");
+    expect(names).not.toContain("skills_delete");
+    expect(names).not.toContain("skills_import");
 
     for (const tool of tools) {
       expect(tool.annotations?.readOnlyHint).toBe(true);
       expect(tool.annotations?.destructiveHint).toBe(false);
+    }
+  });
+
+  it("exposes write tools only when RULECRAFT_ALLOW_WRITE=true", async () => {
+    const tmpDataDir = await fs.mkdtemp(path.join(os.tmpdir(), "rulecraft-write-data-"));
+    const prevAllowWrite = process.env.RULECRAFT_ALLOW_WRITE;
+    const prevDataDir = process.env.RULECRAFT_DATA_DIR;
+    process.env.RULECRAFT_ALLOW_WRITE = "true";
+    process.env.RULECRAFT_DATA_DIR = tmpDataDir;
+
+    const writeServer = createRulecraftMcpServer();
+    const [ct, st] = InMemoryTransport.createLinkedPair();
+    const writeClient = new Client({ name: "vitest-write-client", version: "1.0.0" });
+    await Promise.all([writeServer.connect(st), writeClient.connect(ct)]);
+
+    try {
+      const { tools } = await writeClient.listTools();
+      const names = tools.map((t) => t.name);
+      expect(names).toEqual(
+        expect.arrayContaining([
+          "skills_create",
+          "skills_update",
+          "skills_delete",
+          "skills_enable",
+          "skills_disable",
+          "skills_import",
+        ])
+      );
+
+      const created = await writeClient.callTool({
+        name: "skills_create",
+        arguments: {
+          category: "skills",
+          slug: "temp-skill",
+          title: "Temp Skill",
+          description: "Temporary test skill",
+          content: "- Follow clean, minimal, reusable code conventions strictly.",
+        },
+      });
+      expect(created.isError).toBeFalsy();
+
+      const disabled = await writeClient.callTool({
+        name: "skills_disable",
+        arguments: { category: "skills", slug: "temp-skill" },
+      });
+      expect(disabled.isError).toBeFalsy();
+      expect(JSON.parse(getFirstText(disabled)).enabled).toBe(false);
+
+      const deleted = await writeClient.callTool({
+        name: "skills_delete",
+        arguments: { category: "skills", slug: "temp-skill" },
+      });
+      expect(deleted.isError).toBeFalsy();
+    } finally {
+      await writeClient.close();
+      if (prevAllowWrite === undefined) {
+        delete process.env.RULECRAFT_ALLOW_WRITE;
+      } else {
+        process.env.RULECRAFT_ALLOW_WRITE = prevAllowWrite;
+      }
+      if (prevDataDir === undefined) {
+        delete process.env.RULECRAFT_DATA_DIR;
+      } else {
+        process.env.RULECRAFT_DATA_DIR = prevDataDir;
+      }
+      await fs.rm(tmpDataDir, { recursive: true, force: true });
     }
   });
 
@@ -151,6 +234,15 @@ describe("Rulecraft MCP Server", () => {
     });
     const firstMsg = qaPrompt.messages[0]?.content as { text?: string };
     expect(firstMsg.text).toContain("Senior QA Analyst & Engineer");
+
+    // Regression: invoking a prompt with no arguments (from UI prompt picker) must succeed
+    const emptyArgsPrompt = await client.getPrompt({
+      name: "role_fullstack_dev",
+      arguments: {},
+    });
+    const emptyMsg = emptyArgsPrompt.messages[0]?.content as { text?: string };
+    expect(emptyMsg.text).toContain("Full-Stack Developer");
+    expect(emptyMsg.text).toContain("READ-ONLY");
   });
 
   it("handles stateless Streamable HTTP POST requests via /api/mcp route", async () => {
