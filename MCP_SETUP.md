@@ -106,21 +106,41 @@ After deploying `src/app/api/mcp/route.ts` to Vercel, any MCP client that suppor
 
 ---
 
-## Optional: Connecting from LangChain / LangGraph (TypeScript)
+## LangChain / LangGraph Integration (TypeScript)
 
-Keep LangChain/LangGraph **separate** from the MCP server itself. Any LangGraph workflow can consume Rulecraft via `@langchain/mcp-adapters`:
+### Option 1: Direct Typed LangChain Tools (`@langchain/core`)
+
+Use the built-in tool factory in `src/lib/langchain-tools.ts`, which wraps Rulecraft's core library directly with Zod schemas (strictly read-only by default; pass `{ allowWrite: true }` only when explicitly needed):
 
 ```ts
-import { MultiServerMCPClient } from "@langchain/mcp-adapters";
+import { createRulecraftLangChainTools } from "./src/lib/langchain-tools";
 
-const client = new MultiServerMCPClient({
-  rulecraft: {
-    transport: "stdio",
-    command: "npx",
-    args: ["--yes", "tsx", "d:/rulecraft/src/mcp/index.ts"],
-    env: { RULECRAFT_DATA_DIR: "d:/rulecraft/data" },
+// All read-only groups (core, skills, project, workflow)
+const tools = createRulecraftLangChainTools();
+
+// Or pick specific groups
+const plannerTools = createRulecraftLangChainTools({
+  groups: ["core", "workflow"],
+});
+```
+
+### Option 2: Connect via MCP (`@langchain/mcp-adapters`)
+
+Any external LangGraph workflow can also consume the Rulecraft MCP server over stdio or HTTP:
+
+```ts
+import { MCPAdapter } from "@langchain/mcp-adapters";
+
+const adapter = new MCPAdapter({
+  servers: {
+    rulecraft: {
+      transport: "stdio",
+      command: "npx",
+      args: ["--yes", "tsx", "d:/rulecraft/src/mcp/index.ts"],
+      env: { RULECRAFT_DATA_DIR: "d:/rulecraft/data" },
+    },
   },
 });
 
-const tools = await client.getTools();
+const tools = await adapter.listTools();
 ```

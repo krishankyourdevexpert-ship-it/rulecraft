@@ -40,6 +40,25 @@ export function normalizeSlug(raw: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+export function summarizeEntry(entry: StandardEntry) {
+  return {
+    category: entry.category,
+    slug: entry.slug,
+    title: entry.title,
+    description: entry.description,
+    tags: entry.tags,
+    appliesTo: entry.appliesTo,
+    priority: entry.priority,
+    enabled: entry.enabled,
+    alwaysOn: entry.alwaysOn,
+    updatedAt: entry.updatedAt,
+    ...(entry.version ? { version: entry.version } : {}),
+    ...(entry.sourceType ? { sourceType: entry.sourceType } : {}),
+    ...(entry.sourceRepo ? { sourceRepo: entry.sourceRepo } : {}),
+    ...(entry.sourceCommit ? { sourceCommit: entry.sourceCommit } : {}),
+  };
+}
+
 export function assertValidSlug(slug: string): string {
   if (!SLUG_REGEX.test(slug)) {
     throw new Error(

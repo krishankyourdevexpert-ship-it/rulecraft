@@ -154,6 +154,11 @@ export async function detectProjectContext(
           addPackageUnique(packages, depName, allDeps[depName]);
         }
       }
+
+      const laravelVersion = allDeps["laravel/framework"];
+      if (typeof laravelVersion === "string" && /(?:^|[^\d.])13(?:\.|\*|$)/.test(laravelVersion.trim())) {
+        addUnique(stacks, "laravel-13");
+      }
     } catch {
       // Ignore malformed composer.json
     }

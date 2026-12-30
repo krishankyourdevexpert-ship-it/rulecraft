@@ -10,6 +10,7 @@ import {
   searchEntries,
   upsertEntry,
 } from "../src/lib/standards";
+import { detectDuplicateSkills, validateSkillMarkdown } from "../src/lib/skill-validator";
 
 describe("Rulecraft Standards Engine", () => {
   let tmpDir: string;
@@ -125,5 +126,32 @@ describe("Rulecraft Standards Engine", () => {
     const matches = await searchEntries("RBAC");
     expect(matches).toHaveLength(1);
     expect(matches[0].slug).toBe("owasp-auth");
+  });
+
+  it("validates all bundled Laravel 13 skills with low risk and zero exact duplicates", async () => {
+    const repoDataDir = path.resolve(process.cwd(), "data");
+    process.env.RULECRAFT_DATA_DIR = repoDataDir;
+
+    const expectedSlugs = [
+      "laravel-13-features-and-attributes",
+      "laravel-13-folder-structure",
+      "laravel-13-testing-and-qa",
+      "laravel-13-security-hardening",
+      "laravel-13-debugging-and-diagnostics",
+    ];
+
+    for (const slug of expectedSlugs) {
+      const raw = await fs.readFile(path.join(repoDataDir, "skills", `${slug}.md`), "utf8");
+      const validation = validateSkillMarkdown(raw, { defaultCategory: "skills" });
+      expect(validation.valid, `${slug}: ${validation.issues.map((i) => i.message).join("; ")}`).toBe(true);
+      expect(validation.riskLevel, slug).toBe("low");
+      expect(validation.normalized?.appliesTo).toContain("laravel-13");
+    }
+
+    const allEntries = await listEntries();
+    const exactDupes = detectDuplicateSkills(allEntries).filter(
+      (d) => d.reason === "exact-slug" || d.reason === "exact-title"
+    );
+    expect(exactDupes).toEqual([]);
   });
 });

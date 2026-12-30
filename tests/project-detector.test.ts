@@ -66,12 +66,51 @@ describe("detectProjectContext", () => {
 
     const ctx = await detectProjectContext(tmpDir);
     expect(ctx.detectedStacks).toEqual(expect.arrayContaining(["php", "laravel", "phpunit"]));
+    expect(ctx.detectedStacks).not.toContain("laravel-13");
     expect(ctx.keyPackages).toEqual(
       expect.arrayContaining([
         { name: "php", version: "^8.3" },
         { name: "laravel/framework", version: "^12.0" },
       ])
     );
+  });
+
+  it("detects laravel-13 stack tag when composer.json specifies Laravel 13", async () => {
+    await fs.writeFile(
+      path.join(tmpDir, "composer.json"),
+      JSON.stringify({
+        require: {
+          php: "^8.3",
+          "laravel/framework": "^13.0",
+        },
+        "require-dev": {
+          "pestphp/pest": "^3.0",
+        },
+      }),
+      "utf8"
+    );
+
+    const ctx = await detectProjectContext(tmpDir);
+    expect(ctx.detectedStacks).toEqual(
+      expect.arrayContaining(["php", "laravel", "laravel-13", "pest"])
+    );
+  });
+
+  it("does not misclassify Laravel 12.13 minor version as laravel-13", async () => {
+    await fs.writeFile(
+      path.join(tmpDir, "composer.json"),
+      JSON.stringify({
+        require: {
+          php: "^8.3",
+          "laravel/framework": "12.13.0",
+        },
+      }),
+      "utf8"
+    );
+
+    const ctx = await detectProjectContext(tmpDir);
+    expect(ctx.detectedStacks).toEqual(expect.arrayContaining(["php", "laravel"]));
+    expect(ctx.detectedStacks).not.toContain("laravel-13");
   });
 
   it("detects Python/FastAPI and handles malformed JSON gracefully", async () => {

@@ -11,6 +11,7 @@
     "mcp": "tsx src/mcp/index.ts"
   },
   "dependencies": {
+    "@langchain/core": "^1.5.7",
     "@modelcontextprotocol/sdk": "^1.32.3",
     "gray-matter": "^4.0.3",
     "lucide-react": "^1.93.0",

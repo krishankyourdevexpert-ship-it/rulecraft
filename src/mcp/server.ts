@@ -24,6 +24,7 @@ import {
   resolveTaskContext,
   searchEntries,
   setEntryEnabled,
+  summarizeEntry as buildCompactEntrySummary,
   upsertEntry,
 } from "../lib/standards";
 import {
@@ -31,7 +32,7 @@ import {
   buildSpecializedWorkflowPack,
   buildTaskPlan,
 } from "../lib/task-workflows";
-import { CATEGORIES, PRIORITIES, type Category, type StandardEntry } from "../lib/types";
+import { CATEGORIES, PRIORITIES, type Category } from "../lib/types";
 
 const READ_ONLY_ANNOTATIONS = {
   readOnlyHint: true,
@@ -64,25 +65,6 @@ function formatErrorResult(message: string) {
   return {
     isError: true as const,
     content: [{ type: "text" as const, text: `Error: ${message}` }],
-  };
-}
-
-function buildCompactEntrySummary(entry: StandardEntry) {
-  return {
-    category: entry.category,
-    slug: entry.slug,
-    title: entry.title,
-    description: entry.description,
-    tags: entry.tags,
-    appliesTo: entry.appliesTo,
-    priority: entry.priority,
-    enabled: entry.enabled,
-    alwaysOn: entry.alwaysOn,
-    updatedAt: entry.updatedAt,
-    ...(entry.version ? { version: entry.version } : {}),
-    ...(entry.sourceType ? { sourceType: entry.sourceType } : {}),
-    ...(entry.sourceRepo ? { sourceRepo: entry.sourceRepo } : {}),
-    ...(entry.sourceCommit ? { sourceCommit: entry.sourceCommit } : {}),
   };
 }
 
