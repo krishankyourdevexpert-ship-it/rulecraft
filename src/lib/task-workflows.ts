@@ -24,7 +24,7 @@ const INTENT_RULES: Array<{
     intent: "design",
     role: "ui-ux-designer",
     phase: "design",
-    keywords: /\b(ui|ux|design|theme|layout|css|tailwind|glass|dark|light|wcag|a11y|responsive)\b/i,
+    keywords: /\b(ui|ux|design|theme|layout|css|tailwind|glass|dark|light|wcag|a11y|responsive|typography|color|palette|motion|animation|slop|tokens?|contrast|spacing|figma)\b/i,
   },
   {
     intent: "security",

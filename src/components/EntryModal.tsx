@@ -19,7 +19,7 @@ interface EntryModalProps {
 }
 
 const INPUT_CLASS =
-  "royal-glass-input w-full rounded-xl px-3.5 py-2.5 text-sm text-[#14122b] placeholder:text-[#6b6987] disabled:opacity-60";
+  "royal-glass-input w-full rounded-lg px-3.5 py-2 text-sm text-foreground placeholder:text-muted disabled:opacity-60";
 
 export function EntryModal({
   initialEntry,
@@ -132,7 +132,7 @@ export function EntryModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#14122b]/30 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/30 p-4 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="entry-modal-title"
@@ -142,16 +142,17 @@ export function EntryModal({
         }
       }}
     >
-      <div className="royal-glass-modal flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl text-[#14122b]">
-        <div className="flex items-center justify-between border-b border-indigo-100 bg-gradient-to-r from-violet-50/80 via-white to-amber-50/60 px-6 py-4">
-          <h2 id="entry-modal-title" className="text-lg font-bold tracking-tight text-[#14122b]">
+      <div className="royal-glass-modal flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl text-foreground">
+        <div className="flex items-center justify-between border-b border-border-subtle bg-surface-hover px-6 py-4">
+          <h2 id="entry-modal-title" className="text-base font-semibold tracking-tight text-foreground">
             {isEditing ? `Edit ${initialEntry?.title}` : "New Rulecraft Entry"}
           </h2>
           <button
             type="button"
+            disabled={saving || deleting}
             onClick={onClose}
             aria-label="Close modal"
-            className="royal-glass-btn rounded-lg p-1.5 text-[#3b3a5c] transition hover:text-[#14122b] focus-visible:outline-2 focus-visible:outline-violet-700"
+            className="royal-glass-btn rounded-lg p-1.5 text-secondary hover:text-foreground disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-accent"
           >
             <X className="h-4 w-4" />
           </button>
@@ -169,7 +170,7 @@ export function EntryModal({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="entry-category" className="mb-1.5 block text-xs font-semibold text-[#3b3a5c]">
+              <label htmlFor="entry-category" className="mb-1.5 block text-xs font-semibold text-secondary">
                 Category
               </label>
               <select
@@ -188,7 +189,7 @@ export function EntryModal({
             </div>
 
             <div>
-              <label htmlFor="entry-priority" className="mb-1.5 block text-xs font-semibold text-[#3b3a5c]">
+              <label htmlFor="entry-priority" className="mb-1.5 block text-xs font-semibold text-secondary">
                 Priority
               </label>
               <select
@@ -208,7 +209,7 @@ export function EntryModal({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="entry-title" className="mb-1.5 block text-xs font-semibold text-[#3b3a5c]">
+              <label htmlFor="entry-title" className="mb-1.5 block text-xs font-semibold text-secondary">
                 Title *
               </label>
               <input
@@ -223,7 +224,7 @@ export function EntryModal({
             </div>
 
             <div>
-              <label htmlFor="entry-slug" className="mb-1.5 block text-xs font-semibold text-[#3b3a5c]">
+              <label htmlFor="entry-slug" className="mb-1.5 block text-xs font-semibold text-secondary">
                 Slug (auto-generated if blank)
               </label>
               <input
@@ -239,7 +240,7 @@ export function EntryModal({
           </div>
 
           <div>
-            <label htmlFor="entry-description" className="mb-1.5 block text-xs font-semibold text-[#3b3a5c]">
+            <label htmlFor="entry-description" className="mb-1.5 block text-xs font-semibold text-secondary">
               Short Description
             </label>
             <input
@@ -254,7 +255,7 @@ export function EntryModal({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="entry-tags" className="mb-1.5 block text-xs font-semibold text-[#3b3a5c]">
+              <label htmlFor="entry-tags" className="mb-1.5 block text-xs font-semibold text-secondary">
                 Tags (comma-separated)
               </label>
               <input
@@ -268,7 +269,7 @@ export function EntryModal({
             </div>
 
             <div>
-              <label htmlFor="entry-applies" className="mb-1.5 block text-xs font-semibold text-[#3b3a5c]">
+              <label htmlFor="entry-applies" className="mb-1.5 block text-xs font-semibold text-secondary">
                 Applies To Stacks (comma-separated)
               </label>
               <input
@@ -283,7 +284,7 @@ export function EntryModal({
           </div>
 
           <div className="flex flex-wrap items-center gap-6">
-            <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-[#3b3a5c]">
+            <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-secondary">
               <input
                 type="checkbox"
                 checked={enabled}
@@ -293,7 +294,7 @@ export function EntryModal({
               Enabled (active in Rulecraft)
             </label>
 
-            <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-[#3b3a5c]">
+            <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-secondary">
               <input
                 type="checkbox"
                 checked={alwaysOn}
@@ -305,7 +306,7 @@ export function EntryModal({
           </div>
 
           <div>
-            <label htmlFor="entry-content" className="mb-1.5 block text-xs font-semibold text-[#3b3a5c]">
+            <label htmlFor="entry-content" className="mb-1.5 block text-xs font-semibold text-secondary">
               Rules / Instructions (Markdown) *
             </label>
             <textarea
@@ -319,14 +320,14 @@ export function EntryModal({
             />
           </div>
 
-          <div className="flex items-center justify-between border-t border-indigo-100 pt-4">
+          <div className="flex items-center justify-between border-t border-border-subtle pt-4">
             <div>
               {isEditing && (
                 <button
                   type="button"
                   disabled={deleting || saving}
                   onClick={handleDelete}
-                  className="inline-flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-sm font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-rose-500"
+                  className="inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2 text-sm font-medium text-rose-700 transition hover:bg-rose-100 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-rose-500"
                 >
                   <Trash2 className="h-4 w-4" />
                   {deleting ? "Deleting..." : "Delete"}
@@ -337,18 +338,19 @@ export function EntryModal({
             <div className="flex items-center gap-3">
               <button
                 type="button"
+                disabled={saving || deleting}
                 onClick={onClose}
-                className="royal-glass-btn rounded-xl px-4 py-2 text-sm font-semibold text-[#3b3a5c] transition hover:text-[#14122b] focus-visible:outline-2 focus-visible:outline-violet-700"
+                className="royal-glass-btn rounded-lg px-4 py-2 text-sm font-medium text-secondary hover:text-foreground disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-accent"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={saving || deleting}
-                className="royal-btn-primary inline-flex items-center gap-2 rounded-xl px-5 py-2 text-sm font-semibold text-white transition disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-violet-700"
+                className="royal-btn-primary inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 <Save className="h-4 w-4" />
-                {saving ? "Saving..." : "Save Entry"}
+                {saving ? "Saving..." : "Save entry"}
               </button>
             </div>
           </div>

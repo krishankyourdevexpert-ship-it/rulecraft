@@ -154,4 +154,57 @@ describe("Rulecraft Standards Engine", () => {
     );
     expect(exactDupes).toEqual([]);
   });
+
+  it("validates enhanced design standards and ui-ux-designer role with low risk", async () => {
+    const repoDataDir = path.resolve(process.cwd(), "data");
+    process.env.RULECRAFT_DATA_DIR = repoDataDir;
+
+    const checks: Array<{ category: "design" | "roles"; slug: string }> = [
+      { category: "design", slug: "anti-slop-and-design-direction" },
+      { category: "design", slug: "dtcg-tokens-and-design-qa-gates" },
+      { category: "roles", slug: "ui-ux-designer" },
+    ];
+
+    for (const { category, slug } of checks) {
+      const raw = await fs.readFile(path.join(repoDataDir, category, `${slug}.md`), "utf8");
+      const validation = validateSkillMarkdown(raw, { defaultCategory: category });
+      expect(validation.valid, `${category}/${slug}: ${validation.issues.map((i) => i.message).join("; ")}`).toBe(true);
+      expect(validation.riskLevel, `${category}/${slug}`).toBe("low");
+    }
+
+    const ctx = await resolveTaskContext({
+      task: "Design a typography palette with DTCG tokens and anti-slop motion QA gates",
+      stack: "nextjs",
+      role: "ui-ux-designer",
+    });
+
+    const designSlugs = ctx.byCategory.design.map((e) => e.slug);
+    expect(designSlugs).toContain("anti-slop-and-design-direction");
+    expect(designSlugs).toContain("dtcg-tokens-and-design-qa-gates");
+    expect(ctx.byCategory.roles.map((e) => e.slug)).toContain("ui-ux-designer");
+  });
+
+  it("validates curated agent-skills playbooks with low risk and zero exact duplicates", async () => {
+    const repoDataDir = path.resolve(process.cwd(), "data");
+    process.env.RULECRAFT_DATA_DIR = repoDataDir;
+
+    const curatedSlugs = [
+      "ui-critique-and-polish",
+      "minimal-change-and-yagni",
+      "humanized-ux-and-docs-copy",
+    ];
+
+    for (const slug of curatedSlugs) {
+      const raw = await fs.readFile(path.join(repoDataDir, "skills", `${slug}.md`), "utf8");
+      const validation = validateSkillMarkdown(raw, { defaultCategory: "skills" });
+      expect(validation.valid, `${slug}: ${validation.issues.map((i) => i.message).join("; ")}`).toBe(true);
+      expect(validation.riskLevel, slug).toBe("low");
+    }
+
+    const allEntries = await listEntries();
+    const exactDupes = detectDuplicateSkills(allEntries).filter(
+      (d) => d.reason === "exact-slug" || d.reason === "exact-title"
+    );
+    expect(exactDupes).toEqual([]);
+  });
 });
