@@ -93,6 +93,12 @@ body {
     0 12px 32px -20px rgba(15, 23, 42, 0.08);
 }
 
+/* Backdrop for the 3D rule view */
+.rule-stage {
+  overflow: hidden;
+  background: radial-gradient(ellipse 75% 60% at 50% 55%, #312e81, #1e1b4b 75%);
+}
+
 .royal-glass-card {
   position: relative;
   overflow: hidden;
